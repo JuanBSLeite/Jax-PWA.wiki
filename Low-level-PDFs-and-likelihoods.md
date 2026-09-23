@@ -86,6 +86,75 @@ yields:
 - `expected_events(self, parameters: 'Parameters') -> 'Array'`
   Total expected yield (signal + all backgrounds); extended mode only.
 
+### `NeutralMesonMixing`
+
+*Defined in* `dalitzplotfitter.likelihood.time_dependent`
+
+```python
+NeutralMesonMixing(x: object = 0.0, y: object = 0.0, tau: object = 0.4103, q_over_p: object = 1.0, phi: object = 0.0) -> None
+```
+
+Mixing kernel in the convention of Belle arXiv:1404.2412 Eqs. (1–2).
+
+x and y are fractions, NOT percentages. Time and tau use the same units;
+phi is arg(q/p) in radians. We explicitly implement the printed rate's
++Re(C)*sinh(y*t/tau) - Im(C)*sin(x*t/tau) interference convention.
+Changing the sign convention for g_minus requires transforming amplitudes
+and/or mixing parameters consistently. All fields accept Parameter objects.
+
+**Public methods/properties:**
+
+- `basis(self, time, parameters)`
+  Return |g+|², |g-|², Re(g+* g-), Im(g+* g-).
+- `integrals(self, time_range, parameters)`
+  Exact time integrals for unit acceptance and perfect resolution.
+- `parameters(self)`
+- `resolved(self, parameters)`
+- `valid(self, parameters)`
+
+### `TimeDependentDalitzNLL`
+
+*Defined in* `dalitzplotfitter.likelihood.time_dependent`
+
+```python
+TimeDependentDalitzNLL(cache: PreparedAmplitudeCache, n_particle_components: int, times: object, tags: object, mixing: NeutralMesonMixing, efficiency: object = 1.0, wrong_tag: object = 0.0, time_range: tuple = (0.0, inf), time_nodes: object = None, time_weights: object = None, time_acceptance: object = None, sigma_t: object = None) -> None
+```
+
+Signal NLL conditional on observed initial-flavour tag and sigma_t.
+
+A single cache contains A components first and Abar components last, all
+evaluated at the SAME final-state coordinates and on the SAME integration
+sample. ``n_particle_components`` gives the split. Component names must be
+unique. The cache's efficiency_normalization includes Dalitz acceptance
+and veto; ``efficiency`` supplies matching data-side factors.
+
+tags: +1 = D0, -1 = D0bar. wrong_tag is the posterior probability that the
+observed tag is wrong IN THE SELECTED SAMPLE; normalized flavour PDFs are
+mixed, not raw rates. It may be scalar or event-wise, fixed or Parameter.
+
+Default: perfect time resolution, unit temporal acceptance, t in [0, inf).
+For acceptance or Gaussian sigma_t, supply positive true-time quadrature
+nodes/weights approximating integral dt as SUM(weights*f), not mean.
+time_acceptance(t, parameters) acts on TRUE time and must factorize from
+Dalitz acceptance. sigma_t is fixed, positive, scalar or event-wise.
+Gaussian normalization includes the observed time_range (negative measured
+times allowed). Quadrature truncation/convergence is the caller's duty.
+
+This is not an extended likelihood or a production/initial-tag asymmetry
+measurement. Supply all cache and mixing parameters to Minimizer explicitly;
+call cache.check_parameters before fitting separately constructed lists.
+
+**Public methods/properties:**
+
+- `dalitz_density_at_time(self, amplitude_a, amplitude_b, t, parameters)`
+  Dalitz-plane density snapshot at one fixed decay time ``t``.
+- `dalitz_integrated_time_pdf(self, times, parameters)`
+  Exact, Dalitz-marginalized decay-time density for each observed tag.
+- `densities(self, parameters)`
+  Joint (Dalitz,time) densities conditional on observed tag, sigma_t.
+- `tag_marginal_density(self, amplitude_a, amplitude_b, parameters)`
+  Time-integrated (over ``self.time_range``), tag-conditional Dalitz density at arbitrary points, given their A/Abar amplitude values.
+
 ### `CPJointNLL`
 
 *Defined in* `dalitzplotfitter.likelihood.cp`
@@ -173,4 +242,4 @@ objects.
 
 ---
 
-Docs: `docs/fitting.md`, `docs/cp_coefficients.md`, `docs/backgrounds_and_vetoes.md`, `docs/scf.md`, `docs/performance.md`.
+Docs: `docs/fitting.md`, `docs/cp_coefficients.md`, `docs/backgrounds_and_vetoes.md`, `docs/scf.md`, `docs/performance.md`, `docs/time_dependent.md`.

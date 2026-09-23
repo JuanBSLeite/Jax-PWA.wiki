@@ -80,6 +80,40 @@ at 0 over ``result.edges``. Bins dropped by
 :func:`~dalitzplotfitter.goodness_of_fit.chi2_from_histograms` (zero
 expected count) show as ``nan`` and are left blank.
 
+### `plot_contour`
+
+*Defined in* `dalitzplotfitter.plotting`
+
+```python
+plot_contour(result, x: 'str', y: 'str', *, cl=(0.68, 0.95), size: 'int' = 100, ax=None)
+```
+
+Plot Minos profile-likelihood confidence-region contour(s) in (x, y).
+
+``result`` is a fitted ``iminuit.Minuit`` instance -- the direct return
+value of ``Minimizer.fit()`` (and of ``FitSession``/``CPFitSession``/
+``TimeDependentFitSession.fit()`` with the default ``update_model=False``).
+``x``/``y`` are the two ``Parameter`` names to scan, e.g. ``"mix.x"``,
+``"mix.y"``. Not specific to any session: any object with a fitted
+Minuit's ``.mncontour``/``.values`` interface works.
+
+Each level in ``cl`` is drawn as one closed curve from
+``Minuit.mncontour(x, y, cl=level, size=size)``, which profiles out every
+*other* free parameter at each scan point (re-minimizing over them) --
+this is the Wilks'-theorem profile-likelihood region, not the cheaper
+Gaussian/covariance-ellipse approximation. Interpretation of ``cl``
+follows ``mncontour`` itself: ``0 < cl < 1`` is a probability (e.g. 0.68,
+0.95, matching the two levels a published (x, y) mixing-parameter
+confidence plot typically shows); ``cl >= 1`` is a number of standard
+deviations of a normal distribution. The fitted point is marked with a
+star. This is one full re-minimization per scan point per level (see
+``Minuit.mncontour``'s own docs) -- reduce ``size`` for a faster, coarser
+contour, e.g. while iterating on a plot's appearance.
+
+1D projections of a 2D confidence region are larger than 1D Minos
+intervals at the same confidence level (also documented on
+``mncontour``); this is expected, not a bug in either.
+
 ---
 
-Docs: `docs/user_friendly_api.md` ("Automatic projections", "Plot helpers"), `docs/goodness_of_fit.md`.
+Docs: `docs/user_friendly_api.md` ("Automatic projections", "Plot helpers"), `docs/goodness_of_fit.md`, `docs/time_dependent.md`.
