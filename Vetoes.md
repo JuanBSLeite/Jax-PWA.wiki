@@ -2,7 +2,7 @@
 
 ### `VetoMap`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 VetoMap()
@@ -19,7 +19,7 @@ Protocol-like base class for Dalitz acceptance masks.
 
 ### `MassWindowVeto`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 MassWindowVeto(pair: 'tuple[int, int]', minimum: 'float', maximum: 'float') -> None
@@ -34,7 +34,7 @@ Veto one invariant-mass window, Laura++ ``addMassVeto`` style.
 
 ### `CompositeVeto`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 CompositeVeto(*vetoes: 'VetoMap')
@@ -44,7 +44,7 @@ Logical AND of any number of veto maps.
 
 ### `FunctionalVeto`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 FunctionalVeto(function: 'Callable[[dict[str, Array]], Array]') -> None
@@ -54,7 +54,7 @@ Wrap a callable returning ``True`` for accepted Dalitz points.
 
 ### `VetoedDensity`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 VetoedDensity(density: 'Callable[[dict[str, Array]], Array]', veto: 'VetoMap') -> None
@@ -64,7 +64,7 @@ Apply a veto map to any Dalitz density/shape callable.
 
 ### `vetoed_signal_pdf`
 
-*Defined in* `dalitzplotfitter.veto`
+*Defined in* `jaxpwa.veto`
 
 ```python
 vetoed_signal_pdf(model, veto: 'VetoMap', *, normalization_sample=None, efficiency=None)

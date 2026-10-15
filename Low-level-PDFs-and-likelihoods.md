@@ -4,7 +4,7 @@ These are what `FitSession`/`CPFitSession` compose automatically; use them direc
 
 ### `SignalPDF`
 
-*Defined in* `dalitzplotfitter.pdf.signal`
+*Defined in* `jaxpwa.pdf.signal`
 
 ```python
 SignalPDF(intensity: 'ParametricIntensity', integrator: 'GridIntegrator', efficiency: 'object' = UnityEfficiency(), veto: 'object | None' = None, floor: 'float' = 1e-300) -> None
@@ -24,7 +24,7 @@ both the event numerator and the normalization integral.
 
 ### `SCFSignalPDF`
 
-*Defined in* `dalitzplotfitter.pdf.scf_signal`
+*Defined in* `jaxpwa.pdf.scf_signal`
 
 ```python
 SCFSignalPDF(intensity: 'ParametricIntensity', integrator: 'GridIntegrator', scf_map: 'SquareDalitzSCFMap', efficiency: 'object' = UnityEfficiency(), veto: 'object | None' = None, floor: 'float' = 1e-300) -> None
@@ -53,7 +53,7 @@ conservation.
 
 ### `MultiBackgroundNLL`
 
-*Defined in* `dalitzplotfitter.likelihood.mixture`
+*Defined in* `jaxpwa.likelihood.mixture`
 
 ```python
 MultiBackgroundNLL(signal_density: 'SignalDensity', backgrounds: 'tuple[BackgroundCategory, ...]' = (), signal_fraction: 'object | None' = None, extended: 'bool' = False, signal_yield: 'object | None' = None) -> None
@@ -86,9 +86,78 @@ yields:
 - `expected_events(self, parameters: 'Parameters') -> 'Array'`
   Total expected yield (signal + all backgrounds); extended mode only.
 
+### `WeightedUnbinnedNLL`
+
+*Defined in* `jaxpwa.likelihood.weighted`
+
+```python
+WeightedUnbinnedNLL(logpdf: 'LogPDF', data: 'dict[str, Array]', weights: 'Array') -> None
+```
+
+Weighted objective ``-sum_i w_i log p(x_i)``.
+
+Negative finite weights are permitted, which is useful for sWeight/COW and
+other externally weighted objectives. The low-level class defines only the
+weighted estimating objective. High-level :class:`jaxpwa.workflow.FitSession`
+can apply the fixed-weight Godambe score-outer-product covariance with
+``fit(weights=..., covariance="sandwich")`` or the historical squared-weight
+Hessian correction with ``covariance="sumw2"`` (``"sweight"`` alias).
+
+A zero-weight event contributes exactly zero, even where ``logpdf`` is
+``-inf``. The mask cannot reach inside ``logpdf``'s autodiff, so a gradient
+stays finite there only if ``logpdf`` itself uses a safe logarithm
+(``log(where(p > 0, p, 1))``), as Jax-PWA's own signal densities do.
+
+### `SquareDalitzNLL`
+
+*Defined in* `jaxpwa.likelihood.square_dalitz`
+
+```python
+SquareDalitzNLL(nll: 'object', log_jacobian_sum: 'object') -> None
+```
+
+Express a Dalitz-plot NLL as an NLL in Square-Dalitz coordinates.
+
+With every event density written per ``dm' dtheta'`` instead of per
+``ds_a ds_b``, each event's density gains the factor ``|J_i|``, so
+
+``NLL_square(theta) = NLL_dalitz(theta) - sum_i w_i log |J_i|``,
+
+where ``w_i`` are the event weights of a weighted (sWeight/COW) NLL and 1
+otherwise; ``log_jacobian_sum`` is that precomputed sum. This is exact for
+mixtures (signal plus backgrounds, extended or not) as long as every
+component density is a Dalitz-plot density, which is the package
+convention (Square-Dalitz histogram backgrounds with
+``divide_jacobian=True``). The Jacobian does not depend on the fit
+parameters, so minimum, Hessian and covariance are those of the wrapped
+NLL; only the NLL value changes.
+
+### `square_dalitz_log_jacobian`
+
+*Defined in* `jaxpwa.likelihood.square_dalitz`
+
+```python
+square_dalitz_log_jacobian(model, data, *, pair=None) -> 'Array'
+```
+
+Per-event ``log |J(m', theta')|`` of ``model``'s Square-Dalitz map.
+
+``|J|`` is the Jacobian of ``(m', theta') -> (s_a, s_b)`` for the ordered
+daughter ``pair`` (default: the ``normalization_pair`` of a
+``square-dalitz``-normalized model, see :func:`square_dalitz_pair`),
+evaluated at the events of ``data`` (a ``PhaseSpaceSample`` or a mapping
+with ``s12``, ``s13``, ``s23``). A density in ``(m', theta')`` is the
+Dalitz-plot density times ``|J|``. Events on or outside the Square-Dalitz
+boundary (within floating-point roundoff) raise ``ValueError``. The
+invariants must be finite and the two that define ``(m', theta')``
+(``s_ij`` of ``pair`` and ``s_ik``) must lie strictly inside the physical
+region; validation happens before the coordinate transform clips its
+cosines. The invariant sum is not checked, so stored single-precision
+``s12``/``s13``/``s23`` branches are accepted as on the Dalitz path.
+
 ### `NeutralMesonMixing`
 
-*Defined in* `dalitzplotfitter.likelihood.time_dependent`
+*Defined in* `jaxpwa.likelihood.time_dependent`
 
 ```python
 NeutralMesonMixing(x: object = 0.0, y: object = 0.0, tau: object = 0.4103, q_over_p: object = 1.0, phi: object = 0.0) -> None
@@ -112,12 +181,36 @@ and/or mixing parameters consistently. All fields accept Parameter objects.
 - `resolved(self, parameters)`
 - `valid(self, parameters)`
 
-### `TimeDependentDalitzNLL`
+### `TimeDependentMixtureNLL`
 
-*Defined in* `dalitzplotfitter.likelihood.time_dependent`
+*Defined in* `jaxpwa.likelihood.time_dependent_mixture`
 
 ```python
-TimeDependentDalitzNLL(cache: PreparedAmplitudeCache, n_particle_components: int, times: object, tags: object, mixing: NeutralMesonMixing, efficiency: object = 1.0, wrong_tag: object = 0.0, time_range: tuple = (0.0, inf), time_nodes: object = None, time_weights: object = None, time_acceptance: object = None, sigma_t: object = None) -> None
+TimeDependentMixtureNLL(signal_density: 'SignalDensity', backgrounds: 'tuple[BackgroundCategory, ...]' = (), signal_fraction: 'object | None' = None, extended: 'bool' = False, signal_yield: 'object | None' = None, tags: object = None, signal_tag_fraction: object = 0.5, signal_validity: object = None) -> None
+```
+
+MultiBackgroundNLL with dynamic backgrounds and optional joint tag yields.
+
+In non-extended mode, mixture fractions are conditional on tag (the same
+fractions for both tags). Each component integrates to one over Dalitz
+and selected observed time for every fixed tag/sigma_t.
+
+In extended mode, yields count BOTH tags: each component is multiplied by
+its P(tag), making the intensity normalized over (Dalitz, time, tag).
+``signal_validity(parameters)`` guards the signal's physical domain before
+evaluating the mixture, so a background cannot mask invalid mixing values.
+
+**Public methods/properties:**
+
+- `density(self, parameters)`
+  Return the per-event mixture density.
+
+### `TimeDependentDalitzNLL`
+
+*Defined in* `jaxpwa.likelihood.time_dependent`
+
+```python
+TimeDependentDalitzNLL(cache: jaxpwa.amplitude.cache.PreparedAmplitudeCache, n_particle_components: int, times: object, tags: object, mixing: jaxpwa.likelihood.time_dependent.NeutralMesonMixing, efficiency: object = 1.0, wrong_tag: object = 0.0, time_range: tuple = (0.0, inf), time_nodes: object = None, time_weights: object = None, time_acceptance: object = None, sigma_t: object = None) -> None
 ```
 
 Signal NLL conditional on observed initial-flavour tag and sigma_t.
@@ -146,21 +239,21 @@ call cache.check_parameters before fitting separately constructed lists.
 
 **Public methods/properties:**
 
-- `dalitz_density_at_time(self, amplitude_a, amplitude_b, t, parameters)`
-  Dalitz-plane density snapshot at one fixed decay time ``t``.
+- `dalitz_density_at_time(self, amplitude_a, amplitude_b, t, parameters, *, efficiency=None)`
+  Dalitz densities conditional on observed tag and observed time ``t``.
 - `dalitz_integrated_time_pdf(self, times, parameters)`
   Exact, Dalitz-marginalized decay-time density for each observed tag.
 - `densities(self, parameters)`
   Joint (Dalitz,time) densities conditional on observed tag, sigma_t.
-- `tag_marginal_density(self, amplitude_a, amplitude_b, parameters)`
-  Time-integrated (over ``self.time_range``), tag-conditional Dalitz density at arbitrary points, given their A/Abar amplitude values.
+- `tag_marginal_density(self, amplitude_a, amplitude_b, parameters, *, efficiency=None)`
+  Selected, time-integrated Dalitz densities for the two observed tags.
 
 ### `CPJointNLL`
 
-*Defined in* `dalitzplotfitter.likelihood.cp`
+*Defined in* `jaxpwa.likelihood.cp`
 
 ```python
-CPJointNLL(plus_cache: 'PreparedAmplitudeCache', minus_cache: 'PreparedAmplitudeCache', plus_efficiency: 'Array | None' = None, minus_efficiency: 'Array | None' = None, plus_background: 'Array | None' = None, minus_background: 'Array | None' = None, plus_background_normalization: 'Array | float | None' = None, minus_background_normalization: 'Array | float | None' = None, background_categories: 'tuple[CPBackgroundCategory, ...]' = (), signal_fraction: 'object | None' = None, extended: 'bool' = False, signal_yield: 'object | None' = None, background_yield: 'object | None' = None) -> None
+CPJointNLL(plus_cache: 'PreparedAmplitudeCache', minus_cache: 'PreparedAmplitudeCache', plus_efficiency: 'Array | None' = None, minus_efficiency: 'Array | None' = None, plus_background: 'Array | None' = None, minus_background: 'Array | None' = None, plus_background_normalization: 'Array | float | None' = None, minus_background_normalization: 'Array | float | None' = None, background_categories: 'tuple[CPBackgroundCategory, ...]' = (), signal_fraction: 'object | None' = None, extended: 'bool' = False, signal_yield: 'object | None' = None, background_yield: 'object | None' = None, plus_weights: 'Array | None' = None, minus_weights: 'Array | None' = None) -> None
 ```
 
 Unbinned likelihood over the joint ``(Dalitz, charge)`` sample space.
@@ -178,6 +271,18 @@ In extended mode, ``signal_yield`` may be a plain number/``Parameter``
 ``YieldAsymmetry`` instance parameterizing independent ``N_plus``/
 ``N_minus`` through a total yield and a yield asymmetry.
 
+``plus_weights``/``minus_weights`` (supplied together) turn the objective
+into the signal-only weighted estimating function
+
+``-sum_i w_i log S_+(phi_i) - sum_j w_j log S_-(phi_j)``,
+
+e.g. for sWeight/COW background subtraction. The signal density keeps
+the joint charge normalization above, so the charge asymmetry is still
+measured through ``I_+``/``I_-``: the weighted B+/B- sums play the role
+of the per-charge event counts. Weighted mode is signal-only (no
+background, ``signal_fraction`` or extended terms). Events with zero
+weight do not contribute, even where the signal density vanishes.
+
 **Public methods/properties:**
 
 - `background_weights(self, parameters: 'Parameters') -> 'Array'`
@@ -194,10 +299,14 @@ In extended mode, ``signal_yield`` may be a plain number/``Parameter``
   Whether any background, legacy or category-based, is configured.
 - `has_legacy_background(self) -> 'bool'`
   Whether the legacy plus_background/minus_background arguments are set.
+- `signal_log_densities(self, parameters: 'Parameters') -> 'tuple[Array, Array]'`
+  Per-event ``(log S_+, log S_-)`` of the jointly normalized signal.
+- `weighted(self) -> 'bool'`
+  Whether per-event plus_weights/minus_weights are set.
 
 ### `YieldAsymmetry`
 
-*Defined in* `dalitzplotfitter.likelihood.cp`
+*Defined in* `jaxpwa.likelihood.cp`
 
 ```python
 YieldAsymmetry(total: 'object', asymmetry: 'object' = 0.0) -> None

@@ -2,7 +2,7 @@
 
 ### `export_model`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 export_model(model: 'DecayModel', path: 'str | Path') -> 'None'
@@ -14,7 +14,7 @@ Write ``model_to_spec(model)`` to ``path`` as JSON.
 
 ### `import_model`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 import_model(path: 'str | Path', *, parameter_registry: 'dict[str, Parameter] | None' = None) -> 'DecayModel'
@@ -24,7 +24,7 @@ Read a ``DecayModel`` back from a file written by ``export_model``.
 
 ### `model_to_spec`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 model_to_spec(model: 'DecayModel') -> 'dict'
@@ -42,7 +42,7 @@ specification; see the module docstring.
 
 ### `model_from_spec`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 model_from_spec(spec: 'Mapping', *, parameter_registry: 'dict[str, Parameter] | None' = None) -> 'DecayModel'
@@ -59,7 +59,7 @@ thread shared parameter identity across several models.
 
 ### `export_cp_models`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 export_cp_models(source: 'object', path: 'str | Path', minus_model: 'object | None' = None) -> 'None'
@@ -69,7 +69,7 @@ Write ``cp_models_to_spec(source, minus_model)`` to ``path`` as JSON.
 
 ### `import_cp_models`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 import_cp_models(path: 'str | Path', *, parameter_registry: 'dict[str, Parameter] | None' = None) -> 'tuple[DecayModel, DecayModel]'
@@ -79,7 +79,7 @@ Read a ``(plus_model, minus_model)`` pair back from ``export_cp_models``.
 
 ### `cp_models_to_spec`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 cp_models_to_spec(source: 'object', minus_model: 'object | None' = None) -> 'dict'
@@ -99,7 +99,7 @@ the session's data/efficiency/veto/backgrounds/constraints are not.
 
 ### `cp_models_from_spec`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 cp_models_from_spec(spec: 'Mapping', *, parameter_registry: 'dict[str, Parameter] | None' = None) -> 'tuple[DecayModel, DecayModel]'
@@ -109,7 +109,7 @@ Reconstruct a ``(plus_model, minus_model)`` pair from ``cp_models_to_spec``.
 
 ### `model_with_fitted_values`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 model_with_fitted_values(source: 'object', values: 'Mapping[str, float]', *, fix: 'bool' = False) -> 'DecayModel'
@@ -132,7 +132,7 @@ a best fit that can only be re-evaluated, not re-fitted.
 
 ### `cp_models_with_fitted_values`
 
-*Defined in* `dalitzplotfitter.io.model`
+*Defined in* `jaxpwa.io.model`
 
 ```python
 cp_models_with_fitted_values(source: 'object', values: 'Mapping[str, float]', minus_model: 'object | None' = None, *, fix: 'bool' = False) -> 'tuple[DecayModel, DecayModel]'
@@ -147,16 +147,3 @@ coefficient shared between the two charges (e.g. via
 ``CPRealImag.for_charge``) keeps that sharing in the returned models: it
 appears once per model in the specification, and the same ``values``
 entry updates both occurrences consistently.
-
----
-
-`FitSession.fit(update_model=True)`/`CPFitSession.fit(update_model=True)` call these
-automatically, returning `(result, updated_model)`/`(result, plus_model, minus_model)` instead of
-plain `result` (default `False`, existing callers are unaffected).
-
-Only the built-in dalitzplotfitter component/plugin classes (`Resonance`/`NonResonant`/
-`DalitzAmplitude`, every lineshape and angular model, `RealImag`/`CPRealImag`, `QMI2D`) round-trip;
-a custom plugin needs its own `to_spec`/`from_spec` pair, as `SympyLineshape` already provides.
-`normalization_method="toy-mc"` is not supported, since its external `normalization_sample` is not
-part of the specification. None of these capture a session's `data`/`efficiency`/`veto`/
-`backgrounds`/`constraints` -- only the amplitude model(s). Docs: `docs/model_io.md`.

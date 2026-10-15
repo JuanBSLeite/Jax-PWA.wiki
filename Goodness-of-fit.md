@@ -2,7 +2,7 @@
 
 ### `BinnedChi2Result`
 
-*Defined in* `dalitzplotfitter.goodness_of_fit`
+*Defined in* `jaxpwa.goodness_of_fit`
 
 ```python
 BinnedChi2Result(chi2: 'float', n_bins: 'int', n_free_parameters: 'int', dof_min: 'int', dof_max: 'int', p_value_min: 'float', p_value_max: 'float', observed: 'np.ndarray', expected: 'np.ndarray', pulls: 'np.ndarray', edges: 'tuple[np.ndarray, ...]') -> None
@@ -12,7 +12,7 @@ Binned Pearson chi2 goodness-of-fit result.
 
 When the model's free parameters were obtained from an *unbinned*
 maximum-likelihood fit (always the case for a
-:class:`~dalitzplotfitter.workflow.FitSession` fit) rather than by
+:class:`~jaxpwa.workflow.FitSession` fit) rather than by
 minimizing this chi2 itself, the exact number of degrees of freedom is not
 known. Williams (Sec. 3.1) shows only the bound
 ``chi2(dof=n_bins-n_free_parameters-1) <= chi2 <= chi2(dof=n_bins-1)``
@@ -25,10 +25,10 @@ pair. ``p_value_min`` (the smaller p-value, from ``dof_min``) and
 
 ### `chi2_from_histograms`
 
-*Defined in* `dalitzplotfitter.goodness_of_fit`
+*Defined in* `jaxpwa.goodness_of_fit`
 
 ```python
-chi2_from_histograms(observed, expected, *, n_free_parameters: 'int' = 0, edges: 'tuple[np.ndarray, ...] | None' = None) -> 'BinnedChi2Result'
+chi2_from_histograms(observed, expected, *, n_free_parameters: 'int' = 0, edges: 'tuple[np.ndarray, ...] | None' = None, observed_variance=None) -> 'BinnedChi2Result'
 ```
 
 Binned Pearson chi2 test between observed and expected bin counts.
@@ -43,9 +43,18 @@ is ``nan``); a model that predicts zero density anywhere real data is
 observed is separately a sign of a badly-chosen model or binning, not
 something this function can average over.
 
+``observed_variance`` (same shape) replaces the Poisson variance
+``expected`` in each bin's denominator. For an event-weighted histogram
+(sWeights/COW) pass the per-bin sum of squared weights: ``observed`` is
+then the per-bin sum of weights and the statistic is
+``sum (observed - expected)^2 / sum(w^2)``. That variance is an estimate
+from the bin's own events, so the chi2 distribution of the statistic is
+asymptotic and needs well-populated bins; bins with a non-positive
+variance are dropped like bins with ``expected <= 0``.
+
 ### `PointToPointResult`
 
-*Defined in* `dalitzplotfitter.goodness_of_fit`
+*Defined in* `jaxpwa.goodness_of_fit`
 
 ```python
 PointToPointResult(statistic: 'float', p_value: 'float', n_permutations: 'int', sigma_bar: 'float', n_data: 'int', n_reference: 'int') -> None
@@ -61,7 +70,7 @@ trials, not that the true p-value is exactly zero. Increase
 
 ### `point_to_point_dissimilarity`
 
-*Defined in* `dalitzplotfitter.goodness_of_fit`
+*Defined in* `jaxpwa.goodness_of_fit`
 
 ```python
 point_to_point_dissimilarity(data_xy, reference_xy, data_density, reference_density, *, sigma_bar: 'float' = 0.01, phase_space_area: 'float', n_permutations: 'int' = 200, seed: 'int' = 0, max_total_events: 'int' = 5000) -> 'PointToPointResult'
@@ -110,7 +119,7 @@ raises a clear error rather than attempting a huge dense array; lower
 
 ### `kdtree_local_residuals`
 
-*Defined in* `dalitzplotfitter.goodness_of_fit`
+*Defined in* `jaxpwa.goodness_of_fit`
 
 ```python
 kdtree_local_residuals(observed_points, expected_points, expected_weights=None, *, k=50)
@@ -122,11 +131,3 @@ For every observed point, a radius is chosen from its ``k``th nearest
 expected point. The observed and weighted expected populations inside
 that ball are compared with a Pearson pull. Works in any coordinate pair,
 including ``(s13,s23)`` and ``(m',theta')``.
-
----
-
-`FitSession`/`CPFitSession` expose these as `goodness_of_fit_projection`/`goodness_of_fit_chi2`/
-`point_to_point_dissimilarity` methods, reusing the same reweighted-MC-projection machinery as
-`plot_projection`. Docs: `docs/goodness_of_fit.md`. Notebooks:
-`notebooks/tutorials/tutorial_09_goodness_of_fit.ipynb`,
-`notebooks/data_analyses/12_b2kkk_cpvfit.ipynb` (real per-charge GOF section).

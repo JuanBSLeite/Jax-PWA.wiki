@@ -4,7 +4,7 @@ Each is passed as `Resonance(..., lineshape=...)`; all implement `lineshape(mass
 
 ### `SympyLineshape`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.sympy`
+*Defined in* `jaxpwa.dynamics.lineshape.sympy`
 
 ```python
 SympyLineshape(expression, *, mass_symbol, parameters: 'Mapping | None' = None, context_symbols: 'Mapping | None' = None, complex_domain: 'bool' = False)
@@ -49,7 +49,7 @@ angular/barrier factors supplied by ResonanceAmplitude.
 
 ### `RelativisticBreitWigner`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.relativistic_breit_wigner`
+*Defined in* `jaxpwa.dynamics.lineshape.relativistic_breit_wigner`
 
 ```python
 RelativisticBreitWigner() -> None
@@ -59,7 +59,7 @@ Relativistic Breit-Wigner lineshape with running width.
 
 ### `Pole`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.pole`
+*Defined in* `jaxpwa.dynamics.lineshape.pole`
 
 ```python
 Pole() -> None
@@ -69,7 +69,7 @@ Simple fixed-width pole in m (Laura++ Eq. 37).
 
 ### `SigmaPole`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.pole`
+*Defined in* `jaxpwa.dynamics.lineshape.pole`
 
 ```python
 SigmaPole() -> None
@@ -83,7 +83,7 @@ not divided by two here.
 
 ### `GounarisSakurai`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.gounaris_sakurai`
+*Defined in* `jaxpwa.dynamics.lineshape.gounaris_sakurai`
 
 ```python
 GounarisSakurai() -> None
@@ -93,10 +93,10 @@ Laura++ Gounaris-Sakurai lineshape for rho -> pi pi.
 
 ### `RhoOmegaMixing`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.rho_omega`
+*Defined in* `jaxpwa.dynamics.lineshape.rho_omega`
 
 ```python
-RhoOmegaMixing(component: 'str' = 'rho', rho_mass: 'float' = 0.77526, rho_width: 'float' = 0.1491, omega_mass: 'float' = 0.78265, omega_width: 'float' = 0.00849, mixing_delta: 'float' = 0.00215) -> None
+RhoOmegaMixing(component: 'str' = 'rho', rho_mass: 'float | None' = None, rho_width: 'float | None' = None, omega_mass: 'float | None' = None, omega_width: 'float | None' = None, mixing_delta: 'float' = 0.00215) -> None
 ```
 
 Effective rho or omega line shape from the paper's Eq. (15).
@@ -110,12 +110,16 @@ class returns ``Rrho / denominator`` for ``component='rho'`` and
 ``Delta * Rrho * Romega / denominator`` for ``component='omega'``.  The
 published Cartesian coefficients then multiply the two shapes separately.
 
+Masses and widths left at ``None`` (default) are the PDG values of
+``rho(770)0`` and ``omega(782)`` from the ``particle`` package; pass them
+explicitly to reproduce a publication that used other values.
+
 ### `PipiKKRescattering`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.pipi_kk_rescattering`
+*Defined in* `jaxpwa.dynamics.lineshape.pipi_kk_rescattering`
 
 ```python
-PipiKKRescattering(mass_min: 'float' = 1.0, mass_max: 'float' = 1.5, delta_pipi_squared: 'float' = 1.0, delta_kk_squared: 'float' = 1.0, kaon_mass: 'float' = 0.494, epsilon1: 'float' = 2.4, epsilon2: 'float' = -5.5, m_prime: 'float' = 1.5, m_f: 'float' = 1.32, m_s: 'float' = 0.92, c0: 'float' = 1.3, convention: 'str' = 'paper') -> None
+PipiKKRescattering(mass_min: 'float' = 1.0, mass_max: 'float' = 1.5, delta_pipi_squared: 'float' = 1.0, delta_kk_squared: 'float' = 1.0, kaon_mass: 'float | None' = None, epsilon1: 'float' = 2.4, epsilon2: 'float' = -5.5, m_prime: 'float' = 1.5, m_f: 'float' = 1.32, m_s: 'float' = 0.92, c0: 'float' = 1.3, convention: 'str' = 'paper') -> None
 ```
 
 LHCb's phenomenological pi-pi to K-Kbar S-wave amplitude.
@@ -150,15 +154,22 @@ NaN is not convention-specific) but does not apply the eta0=1 override,
 since that is a Laura++ implementation choice absent from the printed
 equations.
 
+``kaon_mass=None`` (default) takes the charged-kaon mass from the PDG
+table of the ``particle`` package, as Laura++ does with
+``LauConstants::mK``.
+
 ### `Flatte`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.flatte`
+*Defined in* `jaxpwa.dynamics.lineshape.flatte`
 
 ```python
 Flatte(g1: 'float', g2: 'float', channel1: 'tuple[tuple[float, float], tuple[float, float]]', channel2: 'tuple[tuple[float, float], tuple[float, float]]', adler_zero: 'float | None' = None) -> None
 ```
 
 Laura++ coupled two-channel Flatte lineshape.
+
+The preset constructors take their final-state masses from the PDG table
+of the ``particle`` package.
 
 **Public methods/properties:**
 
@@ -177,10 +188,10 @@ Laura++ coupled two-channel Flatte lineshape.
 
 ### `BaBarFlatte`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.babar_flatte`
+*Defined in* `jaxpwa.dynamics.lineshape.babar_flatte`
 
 ```python
-BaBarFlatte(g_pi: 'float' = 0.165, g_k: 'float' = 0.69465, mpi0: 'float' = 0.1349768, mpip: 'float' = 0.13957039, mkp: 'float' = 0.493677, mk0: 'float' = 0.497611) -> None
+BaBarFlatte(g_pi: 'float' = 0.165, g_k: 'float' = 0.69465, mpi0: 'float | None' = None, mpip: 'float | None' = None, mkp: 'float | None' = None, mk0: 'float | None' = None) -> None
 ```
 
 Flatte form used in BaBar B± -> K± pi∓ pi± (arXiv:0803.4451).
@@ -192,7 +203,9 @@ The paper uses
 
 with ``rho(h h) = sqrt(1 - 4 m_h^2 / m^2)`` analytically continued below
 threshold. The defaults are the BES couplings used by BaBar,
-``g_pi = 0.165 GeV`` and ``g_K = 4.21*g_pi``.
+``g_pi = 0.165 GeV`` and ``g_K = 4.21*g_pi``. Daughter masses left at
+``None`` (default) are taken from the PDG table of the ``particle``
+package.
 
 **Public methods/properties:**
 
@@ -201,7 +214,7 @@ threshold. The defaults are the BES couplings used by BaBar,
 
 ### `LASS`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.lass`
+*Defined in* `jaxpwa.dynamics.lineshape.lass`
 
 ```python
 LASS(scattering_length: 'float' = 2.07, effective_range: 'float' = 3.32, cutoff: 'float | None' = 1.8, mode: 'str' = 'full') -> None
@@ -216,13 +229,11 @@ Laura++ K-pi S-wave: effective range plus K0*(1430).
 
 ### `KMatrix`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.kmatrix`
+*Defined in* `jaxpwa.dynamics.lineshape.kmatrix`
 
 ```python
-KMatrix(betas: 'tuple[object, object, object, object, object]' = ((1+0j), 0j, 0j, 0j, 0j), f_prod: 'tuple[object, object, object, object, object]' = (0j, 0j, 0j, 0j, 0j), s0_prod: 'object' = -3.0) -> None
+KMatrix(betas: 'tuple[object, object, object, object, object]' = ((1+0j), 0j, 0j, 0j, 0j), f_prod: 'tuple[object, object, object, object, object]' = (0j, 0j, 0j, 0j, 0j), s0_prod: 'object' = -3.0, pion_mass: 'float | None' = None, kaon_mass: 'float | None' = None, eta_mass: 'float | None' = None, eta_prime_mass: 'float | None' = None) -> None
 ```
-
-KMatrix(betas: 'tuple[object, object, object, object, object]' = ((1+0j), 0j, 0j, 0j, 0j), f_prod: 'tuple[object, object, object, object, object]' = (0j, 0j, 0j, 0j, 0j), s0_prod: 'object' = -3.0)
 
 **Public methods/properties:**
 
@@ -245,13 +256,18 @@ KMatrix(betas: 'tuple[object, object, object, object, object]' = ((1+0j), 0j, 0j
 
 ### `QMI`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.qmi`
+*Defined in* `jaxpwa.dynamics.lineshape.qmi`
 
 ```python
 QMI(knots: 'tuple[float, ...]', magnitudes: 'tuple[object, ...] | None' = None, phases: 'tuple[object, ...] | None' = None, interpolation: 'str' = 'linear', real_parts: 'tuple[object, ...] | None' = None, imaginary_parts: 'tuple[object, ...] | None' = None) -> None
 ```
 
-QMI(knots: 'tuple[float, ...]', magnitudes: 'tuple[object, ...] | None' = None, phases: 'tuple[object, ...] | None' = None, interpolation: 'str' = 'linear', real_parts: 'tuple[object, ...] | None' = None, imaginary_parts: 'tuple[object, ...] | None' = None)
+Scalar amplitude with interpolation or constant mass bins.
+
+With ``interpolation="none"``, ``knots`` are bin edges and each
+parameter array has ``len(knots)-1`` entries. Bins are left-closed,
+right-open, with the final edge in the last bin. Outside the supplied
+range the endpoint bin value is held constant, as for interpolated QMI.
 
 **Public methods/properties:**
 
@@ -268,14 +284,16 @@ QMI(knots: 'tuple[float, ...]', magnitudes: 'tuple[object, ...] | None' = None, 
 - `prepared_mass_is_self_contained(self) -> 'bool'`
   Prepared QMI data no longer need the resonance-mass array.
 - `size(self) -> 'int'`
-  Number of mass knots.
+  Number of mass knots (bin edges for interpolation="none").
+- `smoothness_constraint(self, strength=0.0, *, weights=None)`
+  Build an optional complex-knot curvature penalty for any interpolation.
 
 ### `Rescattering2`
 
-*Defined in* `dalitzplotfitter.dynamics.lineshape.rescattering2`
+*Defined in* `jaxpwa.dynamics.lineshape.rescattering2`
 
 ```python
-Rescattering2(B1: 'object' = 23.6, B2: 'object' = 29.4, B3: 'object' = 0.6, C1: 'object' = 34.39, C2: 'object' = 4.4, C3: 'object' = -32.9, C4: 'object' = -16.0, C5: 'object' = 7.4, D0: 'object' = 0.59, D1: 'object' = -0.38, D2: 'object' = 0.12, D3: 'object' = -0.09, F1: 'object' = -0.043, F2: 'object' = -0.008, F3: 'object' = -0.028, F4: 'object' = 0.026, lambda_scale: 'float' = 1.0, kaon_mass: 'float' = 0.493677, transition_mass: 'float' = 1.47, maximum_mass: 'float' = 2.0, threshold_phase_degrees: 'float' = 226.5) -> None
+Rescattering2(B1: 'object' = 23.6, B2: 'object' = 29.4, B3: 'object' = 0.6, C1: 'object' = 34.39, C2: 'object' = 4.4, C3: 'object' = -32.9, C4: 'object' = -16.0, C5: 'object' = 7.4, D0: 'object' = 0.59, D1: 'object' = -0.38, D2: 'object' = 0.12, D3: 'object' = -0.09, F1: 'object' = -0.043, F2: 'object' = -0.008, F3: 'object' = -0.028, F4: 'object' = 0.026, lambda_scale: 'float' = 1.0, kaon_mass: 'float | None' = None, transition_mass: 'float' = 1.47, maximum_mass: 'float' = 2.0, threshold_phase_degrees: 'float' = 226.5) -> None
 ```
 
 Port of the Laura++ LauRescattering2Res alternative rescattering model.
@@ -292,7 +310,9 @@ phi_00(m) is converted to radians once, after evaluation, matching
 ``resAmp``'s ``phi00(...) * pi/180``. The default coefficients are those
 hard-coded in Laura++, including the ``1/(1+m^2/Lambda^2)`` suppression
 with ``Lambda = 1`` GeV. The first interval starts at the charged-kaon
-threshold, 2*m_K, and the second ends at 2.0 GeV.
+threshold, 2*m_K, and the second ends at 2.0 GeV. ``kaon_mass=None``
+(default) takes the charged-kaon mass from the PDG table of the
+``particle`` package.
 
 The Laura++ source appears to contain a typo in initialise(): C0 and F0
 are formed from phi00(sqr_tmax[1]*sqr_tmax[1], 1) and
@@ -313,9 +333,4 @@ which the literal squared-mass anchor does not.
 
 ---
 
-Docs: `docs/lineshapes.md` (formulas + references). Notebooks: `notebooks/data_analyses/22_rescattering2_toy.ipynb`
-(Rescattering2 diagnostics), `notebooks/benchmark/paper_isobar_benchmark.ipynb` and
-`notebooks/benchmark/paper_isobar_benchmark_squaredp_01.ipynb` (`SigmaPole`/`RhoOmegaMixing`/
-`PipiKKRescattering` reproduction of the LHCb `B -> 3pi` isobar model, Phys. Rev. D 101, 012006).
-`docs/reviews/paper_isobar_conventions.md` documents the numeric reproduction, the confirmed
-angular-orientation/ACP fixes, and the remaining unresolved discrepancies in that benchmark.
+Docs: `docs/lineshapes.md` (formulas + references). Notebooks: `notebooks/tutorials/tutorial_25_rescattering2.ipynb`

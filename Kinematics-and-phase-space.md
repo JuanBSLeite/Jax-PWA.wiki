@@ -2,7 +2,7 @@
 
 ### `PhaseSpaceSample`
 
-*Defined in* `dalitzplotfitter.kinematics.sample`
+*Defined in* `jaxpwa.kinematics.sample`
 
 ```python
 PhaseSpaceSample(s12: 'Array', s13: 'Array', s23: 'Array', weights: 'Array', p1: 'Array | None' = None, p2: 'Array | None' = None, p3: 'Array | None' = None) -> None
@@ -14,6 +14,8 @@ Three-body events, invariants, four-momenta and Monte Carlo weights.
 
 - `as_dict(self) -> 'dict[str, Array]'`
   Return invariants (and four-momenta, if present) as a flat dict.
+- `from_square_dalitz(cls, mprime, thetaprime, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]', weights=None) -> 'PhaseSpaceSample'`
+  Build a sample from Laura++ Square-Dalitz coordinates ``(m', theta')``.
 - `momentum_dict(self) -> 'dict[str, Array]'`
   Return ``{"p1", "p2", "p3"}`` four-momenta; raises if not stored.
 - `nbytes(self) -> 'int'`
@@ -22,6 +24,8 @@ Three-body events, invariants, four-momenta and Monte Carlo weights.
   Filter while preserving mean(weights * integrand * mask).
 - `size(self) -> 'int'`
   Number of events in the sample.
+- `square_dalitz(self, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]') -> 'tuple[Array, Array]'`
+  Return the events' Laura++ Square-Dalitz coordinates ``(m', theta')``.
 - `take(self, indices: 'Array') -> 'PhaseSpaceSample'`
   Return the subsample at ``indices`` (invariants, weights, momenta).
 - `validate_integration(self) -> 'None'`
@@ -33,7 +37,7 @@ Three-body events, invariants, four-momenta and Monte Carlo weights.
 
 ### `PhaseSpaceMC`
 
-*Defined in* `dalitzplotfitter.kinematics.phase_space_mc`
+*Defined in* `jaxpwa.kinematics.phase_space_mc`
 
 ```python
 PhaseSpaceMC(mother_mass: 'float', masses: 'tuple[float, float, float]') -> None
@@ -56,17 +60,15 @@ generation directly on the GPU without TensorFlow or host-framework copies.
 
 ### `CovariantKinematics`
 
-*Defined in* `dalitzplotfitter.kinematics.covariant`
+*Defined in* `jaxpwa.kinematics.covariant`
 
 ```python
 CovariantKinematics(resonance_mass: 'Array', p_star: 'Array', p: 'Array', q: 'Array', cos_theta: 'Array') -> None
 ```
 
-CovariantKinematics(resonance_mass: 'Array', p_star: 'Array', p: 'Array', q: 'Array', cos_theta: 'Array')
-
 ### `covariant_kinematics`
 
-*Defined in* `dalitzplotfitter.kinematics.covariant`
+*Defined in* `jaxpwa.kinematics.covariant`
 
 ```python
 covariant_kinematics(daughter: 'Array', partner: 'Array', bachelor: 'Array') -> 'CovariantKinematics'
@@ -76,7 +78,7 @@ Compute covariant-spin kinematics from daughter four-vectors.
 
 ### `covariant_kinematics_from_invariants`
 
-*Defined in* `dalitzplotfitter.kinematics.covariant`
+*Defined in* `jaxpwa.kinematics.covariant`
 
 ```python
 covariant_kinematics_from_invariants(resonance_mass_squared: 'Array', daughter_bachelor_mass_squared: 'Array', *, parent_mass: 'float', daughter_mass: 'float', partner_mass: 'float', bachelor_mass: 'float') -> 'CovariantKinematics'
@@ -90,7 +92,7 @@ daughter's angle is reconstructed from its invariant mass with the bachelor.
 
 ### `boost_to_rest_frame`
 
-*Defined in* `dalitzplotfitter.kinematics.covariant`
+*Defined in* `jaxpwa.kinematics.covariant`
 
 ```python
 boost_to_rest_frame(momentum: 'Array', frame_momentum: 'Array') -> 'Array'
@@ -100,7 +102,7 @@ Lorentz-boost ``momentum`` to the rest frame of ``frame_momentum``.
 
 ### `dalitz_s13_limits`
 
-*Defined in* `dalitzplotfitter.kinematics.dalitz_grid`
+*Defined in* `jaxpwa.kinematics.dalitz_grid`
 
 ```python
 dalitz_s13_limits(s12, *, mother_mass: 'float', masses: 'tuple[float, float, float]')

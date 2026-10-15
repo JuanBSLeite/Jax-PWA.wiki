@@ -2,7 +2,7 @@
 
 ### `ConvolvedPDF1D`
 
-*Defined in* `dalitzplotfitter.resolution.convolution`
+*Defined in* `jaxpwa.resolution.convolution`
 
 ```python
 ConvolvedPDF1D(pdf: 'object', kernel: 'object', true_low: 'float', true_high: 'float', observed_low: 'float', observed_high: 'float', quadrature_order: 'int' = 96, floor: 'float' = 1e-300) -> None
@@ -36,7 +36,7 @@ the observed boundaries.
 
 ### `GaussianResolution1D`
 
-*Defined in* `dalitzplotfitter.resolution.convolution`
+*Defined in* `jaxpwa.resolution.convolution`
 
 ```python
 GaussianResolution1D(sigma: 'object', bias: 'object' = 0.0, floor: 'float' = 0.0) -> None
@@ -58,8 +58,8 @@ kernel on a single global true-variable quadrature grid.
 - `convolve_pdf(self, pdf, observed: 'Array', *, true_low: 'float', true_high: 'float', nodes: 'Array', weights: 'Array', parameters: 'Parameters | None' = None) -> 'Array'`
   Evaluate the raw Gaussian convolution with Gauss--Hermite quadrature.
 - `interval_probability(self, low: 'float', high: 'float', true: 'Array', parameters: 'Parameters | None' = None) -> 'Array'`
-  Probability for an event at ``true`` to reconstruct inside ``[low, high]``.
+  Probability to reconstruct an event at ``true`` inside ``[low, high]``.
 
 ---
 
-Docs: `docs/convolution_resolution.md`. Notebooks: `20_pdf_convolution_resolution.ipynb`.
+Docs: `docs/convolution_resolution.md`. Notebooks: `notebooks/tutorials/tutorial_44_convolution.ipynb`, `notebooks/tests/pdf_convolution_resolution.ipynb`.

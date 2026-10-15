@@ -2,7 +2,7 @@
 
 ### `delta_method_jacobian`
 
-*Defined in* `dalitzplotfitter.observables.errors`
+*Defined in* `jaxpwa.observables.errors`
 
 ```python
 delta_method_jacobian(function: 'Callable[[Mapping[str, object]], Array]', values: 'Mapping[str, object]', parameter_names: 'Sequence[str]') -> 'Array'
@@ -42,7 +42,7 @@ here, outputs are few and each backward pass is comparatively heavy.
 
 ### `delta_method_covariance`
 
-*Defined in* `dalitzplotfitter.observables.errors`
+*Defined in* `jaxpwa.observables.errors`
 
 ```python
 delta_method_covariance(function: 'Callable[[Mapping[str, object]], Array]', values: 'Mapping[str, object]', parameter_names: 'Sequence[str]', covariance: 'object') -> 'Array'
@@ -64,7 +64,7 @@ parameters.
 
 ### `delta_method_errors`
 
-*Defined in* `dalitzplotfitter.observables.errors`
+*Defined in* `jaxpwa.observables.errors`
 
 ```python
 delta_method_errors(function: 'Callable[[Mapping[str, object]], Array]', values: 'Mapping[str, object]', parameter_names: 'Sequence[str]', covariance: 'object') -> 'Array'
@@ -77,17 +77,3 @@ one implicit in Minuit's HESSE errors themselves; it can understate the
 true uncertainty for quantities that are strongly nonlinear in the fit
 parameters near the postfit point, or that sit close to a hard boundary
 (e.g. a fit fraction near zero).
-
----
-
-General-purpose linear (Gaussian) error propagation for any JAX-differentiable
-quantity derived from postfit parameter values -- not just fit fractions,
-though `DecayModel.fit_fraction_errors`/`FitSession.fit_fraction_errors`/
-`CPFitSession.fit_fraction_errors` are the built-in convenience wrappers for
-that specific case (`CPFitSession`'s propagates the *joint* B+/B- covariance
-in one Jacobian, since the two charges share almost every fit parameter, and
-returns the correct cross-term-aware error for the mean fraction too). This
-is the same linear approximation implicit in Minuit's own HESSE errors, and
-can accept either a Minuit-style name-indexable covariance or a plain dense
-array already ordered like the requested parameter names. Docs:
-`docs/fitting.md` ("Fit fractions"), `docs/cp_coefficients.md`.

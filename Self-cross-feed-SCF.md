@@ -2,7 +2,7 @@
 
 ### `SquareDalitzSCFMap`
 
-*Defined in* `dalitzplotfitter.resolution.scf`
+*Defined in* `jaxpwa.resolution.scf`
 
 ```python
 SquareDalitzSCFMap(migration: 'Array | SparseMigration', scf_fraction: 'Array', mother_mass: 'float', masses: 'tuple[float, float, float]', bins_mprime: 'int', bins_thetaprime: 'int', pair: 'tuple[int, int]' = (0, 1), normalization_tolerance: 'float' = 1e-08, storage: "Literal['auto', 'dense', 'sparse']" = 'auto', sparse_threshold: 'float' = 0.25, sparse_zero_threshold: 'float' = 0.0) -> None
@@ -64,7 +64,7 @@ sparse_threshold:
 
 ### `SparseMigration`
 
-*Defined in* `dalitzplotfitter.resolution.scf`
+*Defined in* `jaxpwa.resolution.scf`
 
 ```python
 SparseMigration(true_indices: 'Array', reco_indices: 'Array', probabilities: 'Array', n_bins: 'int') -> None
@@ -83,7 +83,7 @@ Construct this object directly for large SCF maps so a dense
 
 - `density(self) -> 'float'`
   Fraction of the dense ``n_bins x n_bins`` matrix that is stored.
-- `from_dense(cls, migration: 'Array', *, zero_threshold: 'float' = 0.0) -> 'SparseMigration'`
+- `from_dense(cls, migration: 'Array', *, zero_threshold: 'float' = 0.0) -> "'SparseMigration'"`
   Compress a dense migration matrix once on the host.
 - `nnz(self) -> 'int'`
   Number of stored ``(true_bin, reco_bin)`` entries.

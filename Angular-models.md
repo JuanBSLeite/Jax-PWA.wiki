@@ -4,7 +4,7 @@ Passed as `Resonance(..., angular=...)`; default is `CovariantAngular()`.
 
 ### `CovariantAngular`
 
-*Defined in* `dalitzplotfitter.dynamics.angular`
+*Defined in* `jaxpwa.dynamics.angular`
 
 ```python
 CovariantAngular() -> None
@@ -14,7 +14,9 @@ Default covariant angular model.
 
 ### `ZemachP`
 
-*Defined in* `dalitzplotfitter.dynamics.angular`
+*Defined in* `jaxpwa.dynamics.angular`
+
+Also exported as `Zemach_P` (the same object).
 
 ```python
 ZemachP() -> None
@@ -24,11 +26,11 @@ Laura++ ``Zemach_P`` angular model.
 
 The bachelor momentum ``p`` is evaluated in the resonance rest frame.
 
-> Alias: `Zemach_P` is the same object as `ZemachP`.
-
 ### `ZemachPstar`
 
-*Defined in* `dalitzplotfitter.dynamics.angular`
+*Defined in* `jaxpwa.dynamics.angular`
+
+Also exported as `Zemach_Pstar` (the same object).
 
 ```python
 ZemachPstar() -> None
@@ -38,11 +40,9 @@ Laura++ ``Zemach_Pstar`` angular model.
 
 The bachelor momentum ``p*`` is evaluated in the parent rest frame.
 
-> Alias: `Zemach_Pstar` is the same object as `ZemachPstar`.
-
 ### `GooFitLegacyAngular`
 
-*Defined in* `dalitzplotfitter.dynamics.angular`
+*Defined in* `jaxpwa.dynamics.angular`
 
 ```python
 GooFitLegacyAngular() -> None

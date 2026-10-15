@@ -2,7 +2,7 @@
 
 ### `SquareDalitzGrid`
 
-*Defined in* `dalitzplotfitter.kinematics.square_dalitz`
+*Defined in* `jaxpwa.kinematics.square_dalitz`
 
 ```python
 SquareDalitzGrid(mother_mass: 'float', masses: 'tuple[float, float, float]', resolution: 'int' = 1000, pair: 'tuple[int, int]' = (0, 1), quadrature: 'str' = 'gauss-legendre') -> None
@@ -21,7 +21,7 @@ retained as an explicit alternative for convergence and mesh studies.
 
 ### `DalitzGaussLegendreGrid`
 
-*Defined in* `dalitzplotfitter.integration.gauss_legendre`
+*Defined in* `jaxpwa.integration.gauss_legendre`
 
 ```python
 DalitzGaussLegendreGrid(mother_mass: 'float', masses: 'tuple[float, float, float]', bin_width: 'float' = 0.005, order_m13: 'int | None' = None, order_m23: 'int | None' = None) -> None
@@ -53,7 +53,7 @@ order_m13, order_m23:
 
 ### `invariants_to_square_dalitz`
 
-*Defined in* `dalitzplotfitter.kinematics.square_dalitz`
+*Defined in* `jaxpwa.kinematics.square_dalitz`
 
 ```python
 invariants_to_square_dalitz(s12, s13, s23, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]' = (0, 1))
@@ -63,7 +63,7 @@ Convert physical Dalitz invariants to Laura++ ``(m', theta')``.
 
 ### `square_dalitz_to_invariants`
 
-*Defined in* `dalitzplotfitter.kinematics.square_dalitz`
+*Defined in* `jaxpwa.kinematics.square_dalitz`
 
 ```python
 square_dalitz_to_invariants(mprime, thetaprime, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]' = (0, 1))
@@ -78,7 +78,7 @@ bachelor ``d3`` in the ``d1 d2`` rest frame. Reversing the pair preserves
 
 ### `square_dalitz_jacobian`
 
-*Defined in* `dalitzplotfitter.kinematics.square_dalitz`
+*Defined in* `jaxpwa.kinematics.square_dalitz`
 
 ```python
 square_dalitz_jacobian(mprime, thetaprime, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]' = (0, 1))
@@ -88,7 +88,7 @@ Absolute Jacobian ``|d(s_ij,s_ik)/d(m',theta')|`` for the SDP map.
 
 ### `fold_thetaprime`
 
-*Defined in* `dalitzplotfitter.kinematics.square_dalitz`
+*Defined in* `jaxpwa.kinematics.square_dalitz`
 
 ```python
 fold_thetaprime(thetaprime)

@@ -2,13 +2,31 @@
 
 ### `plot_dalitz`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
-plot_dalitz(sample, *, x: 'str' = 's13', y: 'str' = 's23', weights=None, bins: 'int' = 70, ax=None, title: 'str | None' = None, colorbar: 'bool' = True, log_scale: 'bool' = False, folded: 'bool' = False)
+plot_dalitz(sample, *, x: 'str' = 's13', y: 'str' = 's23', weights=None, bins: 'int' = 100, range: 'tuple[float, float] | None' = None, margin: 'float' = 0.0, ax=None, title: 'str | None' = None, x_label: 'str | None' = None, y_label: 'str | None' = None, unit: 'str | None' = 'GeV$^2$', colorbar: 'bool' = True, log_scale: 'bool' = False, folded: 'bool' = False)
 ```
 
 Plot a standard two-dimensional Dalitz histogram in one call.
+
+``range``, when given, is a single ``(low, high)`` applied to both axes
+(matplotlib's ``hist2d`` otherwise autoscales each axis independently to
+its own data min/max, which is only appropriate for ``folded=False``: for
+``folded=True`` a shared range is required, see below). ``margin`` -- a
+fraction of the auto-computed span, 0 by default -- pads that same
+exact-data-extent range on both ends instead of starting/ending exactly
+at the min/max value (matplotlib's ``hist2d`` sets the axis view limits
+to the tight data extent, unlike most other plots' default 5% autoscale
+margin); it has no effect when ``range`` is given explicitly. ``x_label``/
+``y_label`` override the default axis text (which otherwise always
+overwrite whatever the caller may have set on a supplied ``ax``); either
+way, ``unit`` -- ``"GeV$^2$"`` by default, matching the invariant-mass-
+squared convention used everywhere else -- is still appended in brackets
+unless explicitly set to ``None``. The colorbar is labelled with the
+(uniform) bin area, e.g. ``Candidates / 0.05 GeV^4`` -- the
+two-dimensional analogue of ``plot_binned_data``'s
+``Candidates / <width> <unit>`` y-axis label.
 
 Set ``log_scale=True`` to display the bin contents with logarithmic color
 normalization. Set ``folded=True`` when ``x`` and ``y`` are two
@@ -18,7 +36,7 @@ bachelor particle) to plot only the physically distinct half
 
 ### `plot_square_dalitz`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
 plot_square_dalitz(sample, *, mother_mass: 'float', masses: 'tuple[float, float, float]', pair: 'tuple[int, int]' = (0, 1), weights=None, bins: 'int' = 70, ax=None, title: 'str | None' = None, colorbar: 'bool' = True, log_scale: 'bool' = False, folded: 'bool' = False)
@@ -29,12 +47,12 @@ Plot a Square-Dalitz histogram from ordinary invariant coordinates.
 Set ``log_scale=True`` to display the bin contents with logarithmic color
 normalization. Set ``folded=True`` when ``pair`` is built from two
 identical daughters to fold ``theta'`` onto ``[0, 0.5]``
-(:func:`~dalitzplotfitter.kinematics.fold_thetaprime`), plotting only the
+(:func:`~jaxpwa.kinematics.fold_thetaprime`), plotting only the
 physically distinct half.
 
 ### `plot_binned_data`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
 plot_binned_data(values, *, bins=60, range: 'tuple[float, float] | None' = None, weights=None, ax=None, label: 'str' = 'data', markersize: 'float' = 4.5, unit: 'str | None' = None, log_scale: 'bool' = False)
@@ -48,7 +66,7 @@ logarithmic y axis.
 
 ### `binned_data`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
 binned_data(values, *, bins=60, range: 'tuple[float, float] | None' = None, weights=None)
@@ -61,7 +79,7 @@ data use ``sqrt(sum w^2)`` in each bin.
 
 ### `plot_pulls`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
 plot_pulls(result, *, ax=None)
@@ -70,19 +88,19 @@ plot_pulls(result, *, ax=None)
 Plot per-bin pulls from a ``BinnedChi2Result``.
 
 ``result`` is the return value of
-:func:`~dalitzplotfitter.goodness_of_fit.chi2_from_histograms` or of a
+:func:`~jaxpwa.goodness_of_fit.chi2_from_histograms` or of a
 session's ``goodness_of_fit_projection``/``goodness_of_fit_chi2``.
 
 Dispatches on ``result.pulls.ndim``: a 1D result draws a bar/stem plot of
 ``(observed-expected)/sqrt(expected)`` against bin center with a shaded
 +-2 reference band; a 2D result draws a diverging ``pcolormesh`` centered
 at 0 over ``result.edges``. Bins dropped by
-:func:`~dalitzplotfitter.goodness_of_fit.chi2_from_histograms` (zero
+:func:`~jaxpwa.goodness_of_fit.chi2_from_histograms` (zero
 expected count) show as ``nan`` and are left blank.
 
 ### `plot_contour`
 
-*Defined in* `dalitzplotfitter.plotting`
+*Defined in* `jaxpwa.plotting`
 
 ```python
 plot_contour(result, x: 'str', y: 'str', *, cl=(0.68, 0.95), size: 'int' = 100, ax=None)
@@ -116,4 +134,4 @@ intervals at the same confidence level (also documented on
 
 ---
 
-Docs: `docs/user_friendly_api.md` ("Automatic projections", "Plot helpers"), `docs/goodness_of_fit.md`, `docs/time_dependent.md`.
+Docs: `docs/user_friendly_api.md` ("Automatic projections", "Plot helpers"), `docs/goodness_of_fit.md`.

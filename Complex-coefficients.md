@@ -2,7 +2,7 @@
 
 ### `RealImag`
 
-*Defined in* `dalitzplotfitter.coefficients.sets`
+*Defined in* `jaxpwa.coefficients.sets`
 
 ```python
 RealImag(x: 'object', y: 'object') -> None
@@ -21,7 +21,7 @@ Complex coefficient ``c = x + i y``.
 
 ### `CPRealImag`
 
-*Defined in* `dalitzplotfitter.coefficients.cp`
+*Defined in* `jaxpwa.coefficients.cp`
 
 ```python
 CPRealImag(x: 'object', y: 'object', dx: 'object' = 0.0, dy: 'object' = 0.0, charge: 'int' = 1) -> None
@@ -39,10 +39,14 @@ entries may be numerical constants or fit ``Parameter`` objects.
 
 **Public methods/properties:**
 
-- `for_charge(self, charge: 'int') -> 'CPRealImag'`
+- `for_charge(self, charge: 'int') -> "'CPRealImag'"`
   Return the same shared parameterization for the requested charge.
+- `imag_part(self) -> "'CPRealImagPart'"`
+  Imaginary part of `value`; see `real_part`.
 - `parameters(self) -> 'tuple[object, ...]'`
   Embedded fit ``Parameter`` objects among ``x, y, dx, dy``.
+- `real_part(self) -> "'CPRealImagPart'"`
+  Real part of `value`, resolvable like a scalar fit parameter.
 - `value(self, values: 'Mapping[str, object] | None' = None)`
   Resolve the complex coefficient for this instance's `charge`.
 

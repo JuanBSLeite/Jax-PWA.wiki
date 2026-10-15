@@ -2,7 +2,7 @@
 
 ### `Parameter`
 
-*Defined in* `dalitzplotfitter.fit.parameters`
+*Defined in* `jaxpwa.fit.parameters`
 
 ```python
 Parameter(name: 'str', value: 'float', fixed: 'bool' = False, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None, kind: 'ParameterKind' = <ParameterKind.OTHER: 'other'>, owner: 'str | None' = None, backend_name: 'str | None' = None) -> None
@@ -12,18 +12,18 @@ Configuration for one scalar fit parameter.
 
 **Public methods/properties:**
 
-- `coefficient(cls, name: 'str', value: 'float', *, fixed: 'bool' = False, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None, owner: 'str | None' = None) -> 'Parameter'`
+- `coefficient(cls, name: 'str', value: 'float', *, fixed: 'bool' = False, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None, owner: 'str | None' = None) -> "'Parameter'"`
   Declare a ``ParameterKind.COEFFICIENT`` parameter.
-- `dynamics(cls, name: 'str', value: 'float', *, owner: 'str', backend_name: 'str | None' = None, fixed: 'bool' = False, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None) -> 'Parameter'`
+- `dynamics(cls, name: 'str', value: 'float', *, owner: 'str', backend_name: 'str | None' = None, fixed: 'bool' = False, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None) -> "'Parameter'"`
   Declare a dynamical parameter owned by one amplitude component.
-- `meson_radius(cls, name: 'str', value: 'float', *, owner: 'str', backend_name: 'str | None' = None, fixed: 'bool' = True, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None) -> 'Parameter'`
+- `meson_radius(cls, name: 'str', value: 'float', *, owner: 'str', backend_name: 'str | None' = None, fixed: 'bool' = True, bounds: 'tuple[float | None, float | None] | None' = None, step: 'float | None' = None) -> "'Parameter'"`
   Declare a Blatt-Weisskopf meson radius.
 - `resolve(self, values: 'Mapping[str, object] | None' = None)`
   Return the current value from a flat fit-parameter mapping.
 
 ### `ParameterKind`
 
-*Defined in* `dalitzplotfitter.fit.parameters`
+*Defined in* `jaxpwa.fit.parameters`
 
 ```python
 ParameterKind(*values)
@@ -33,7 +33,7 @@ Role of a fit parameter inside the model.
 
 ### `Minimizer`
 
-*Defined in* `dalitzplotfitter.fit.minimizer`
+*Defined in* `jaxpwa.fit.minimizer`
 
 ```python
 Minimizer(objective: 'Callable', parameters: 'Sequence[Parameter]', *, errordef: 'float' = 0.5, tolerance: 'float' = 0.0001, verbose: 'int' = 0, hessian: 'str' = 'numerical')
@@ -64,9 +64,9 @@ MIGRAD pass, which is useful for faster preliminary fits of large models.
 
 ``hessian="jax"`` supplies automatic second derivatives to Minuit, including
 its internal HESSE calls during MIGRAD. The default ``"numerical"`` keeps
-Minuit's finite differences. JAX Hessians compile lazily and use sequential
-Hessian-vector products without batching over all events and all parameters
-at once. Second-order differentiability is required.
+Minuit's finite differences. JAX Hessians compile lazily. Floating-dynamics
+fits evaluate the Hessian one Hessian-vector product at a time. Second-order
+differentiability is required.
 
 **Public methods/properties:**
 
@@ -76,12 +76,16 @@ at once. Second-order differentiability is required.
   Fit with Minuit or a Nesterov prefit.
 - `fit_multistart(self, n_starts: 'int' = 20, *, seed: 'int | None' = None, include_default: 'bool' = False, simplex: 'bool' = False, strategy: 'int' = 1) -> 'MultiStartResult'`
   Run independent minimizations from random starts and refine the best.
+- `jax_covariance(self, values: 'Mapping[str, float] | None' = None) -> 'tuple[tuple[str, ...], np.ndarray]'`
+  Exact-Hessian covariance from JAX autodiff, without running Minuit's HESSE.
+- `jax_hessian(self, values: 'Mapping[str, float] | None' = None) -> 'tuple[tuple[str, ...], np.ndarray]'`
+  Exact objective Hessian from the memory-aware JAX backend.
 - `random_start(self, *, seed: 'int | None' = None) -> 'dict[str, float]'`
   Draw a random starting point for every free parameter.
 
 ### `MultiStartResult`
 
-*Defined in* `dalitzplotfitter.fit.minimizer`
+*Defined in* `jaxpwa.fit.minimizer`
 
 ```python
 MultiStartResult(best: 'object', results: 'tuple[object, ...]', starts: 'tuple[dict[str, float], ...]') -> None
@@ -96,7 +100,7 @@ Collection of independent minimizations and the best valid minimum.
 
 ### `NesterovResult`
 
-*Defined in* `dalitzplotfitter.fit.nesterov`
+*Defined in* `jaxpwa.fit.nesterov`
 
 ```python
 NesterovResult(values: 'Mapping[str, float]', fval: 'float', valid: 'bool', status: 'str', converged: 'bool', history: 'tuple[Mapping[str, float], ...]', nfcn: 'int', errors: 'Mapping[str, float]', covariance: 'object' = None, optimizer: 'str' = 'nesterov') -> None
